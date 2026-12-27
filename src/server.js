@@ -43,4 +43,5 @@ app.post('/chat',auth,async(req,res)=>{
   catch(e){console.error(e);emit({type:'reply',text:'Genie hit an error. Please try again.'})}
   res.end();
 });
+try{c.signup({email:'demo@twiggy.test',password:'demo1234',diet:'veg',allergens:['peanut'],city:'Bengaluru',budget:500})}catch{}
 app.listen(process.env.PORT||3000,()=>console.log('Listening'));
