@@ -1,0 +1,30 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Twiggy Genie</title>
+<style>body{font:16px/1.5 system-ui;max-width:900px;margin:auto;padding:16px;background:#fff;color:#1d2b24}
+main{display:flex;gap:24px;flex-wrap:wrap}#chat{flex:2;min-width:280px}aside{flex:1;min-width:220px;border-left:3px solid #e8590c;padding-left:16px}
+input,select,button{font:inherit;padding:8px;margin:2px}button{background:#1d2b24;color:#fff;border:0;border-radius:4px}
+.u{text-align:right;font-weight:600}.a{white-space:pre-wrap}details{color:#667;font-size:13px;overflow-wrap:anywhere}</style>
+<h1>Twiggy Genie</h1>
+<form id="auth"><input id="email" type="email" placeholder="Email" required><input id="password" type="password" placeholder="Password (8+)" required minlength="8">
+<div><select id="diet"><option>veg</option><option>jain</option><option>eggetarian</option><option>nonveg</option></select>
+<input id="allergens" placeholder="Allergens, comma separated"><input id="city" placeholder="City"><input id="address" placeholder="Address"><input id="budget" type="number" value="500"></div>
+<button value="signup">Sign up</button><button value="login">Log in</button></form>
+<main hidden><section id="chat"><div id="log"></div><form id="send"><input id="msg" placeholder="Something spicy under ₹300" size="32"><button>Send</button><button type="button" id="yes">Yes, confirm</button></form></section>
+<aside><h2>Cart</h2><div id="cart">Empty</div></aside></main>
+<script>
+const $=s=>document.querySelector(s);let token;
+const add=(tag,cls,text,to=$('#log'))=>{const e=document.createElement(tag);e.className=cls;e.textContent=text;to.append(e);return e};
+const api=(u,body)=>fetch(u,{method:body?'POST':'GET',headers:{'content-type':'application/json',authorization:'Bearer '+token},body:body&&JSON.stringify(body)});
+$('#auth').onsubmit=async e=>{e.preventDefault();const b={};for(const k of ['email','password','diet','city','address','budget'])b[k]=$('#'+k).value;
+  b.allergens=$('#allergens').value.split(',').map(s=>s.trim()).filter(Boolean);
+  const r=await(await api('/api/'+e.submitter.value,b)).json();if(!r.token)return alert(r.error);token=r.token;$('#auth').hidden=true;$('main').hidden=false;cart()};
+async function cart(){const c=await(await api('/api/cart')).json();$('#cart').textContent='';
+  for(const i of c.items)add('p','',`${i.quantity} × ${i.name}  ₹${i.line_total}`,$('#cart'));add('strong','','Total ₹'+c.total,$('#cart'))}
+async function send(text){add('p','u',text);const res=await api('/chat',{message:text});const rd=res.body.pipeThrough(new TextDecoderStream()).getReader();let buf='';
+  for(;;){const {value,done}=await rd.read();if(done)break;buf+=value;const lines=buf.split('\n');buf=lines.pop();
+    for(const l of lines){const ev=JSON.parse(l);
+      if(ev.type==='tool'){const d=add('details','',JSON.stringify(ev.args)+' → '+ev.result);add('summary','',(ev.ok?'Ran ':'Blocked: ')+ev.name,d);cart()}
+      if(ev.type==='reply')add('p','a',ev.text)}}
+  cart()}
+$('#send').onsubmit=e=>{e.preventDefault();const t=$('#msg').value.trim();if(t){$('#msg').value='';send(t)}};
+$('#yes').onclick=()=>send('yes');
+</script>
