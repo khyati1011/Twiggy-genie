@@ -18,8 +18,26 @@ MCP endpoint: https://twiggy-genie-5i5n.onrender.com/mcp
 MCP endpoint: `$URL/mcp`, header `Authorization: Bearer <token>`. Test with `npx @modelcontextprotocol/inspector` (Streamable HTTP).
 
 ## Evals
-`npm run eval`, then mark pass/fail in evals/results.json.
-Results: _paste real numbers here_
+## Evals
+Run `npm run eval` with the server running. 25 intents, judged by hand.
+
+| Metric | Result |
+|---|---|
+| Task success | 18/25 (72%) |
+| Constraint violations found | 0 |
+| Average tool calls | 3.72 |
+| Latency | 15.1 s average, 9.8 s median |
+| Cost | Ran on the free tier; paid cost not estimated |
+
+Failed: 2, 5, 9, 15, 16, 20, 23. Of the 18 passes, 8 reached a cart
+preview and 10 correctly asked a question or offered an alternative.
+
+- 9, 16, 23: asked about Jain or gluten-free options instead of acting.
+- 15: said there was no chicken biryani, although other runs found it.
+- 5: found no paneer biryani, so the over-₹2,000 check was never tested.
+- 20: hit the 8-step limit.
+- 2: offered a suggestion instead of building a cart.
+The run may predate voice, live tracking and preference memory; it was not repeated after those additions.
 
 ## Known limits
 JSON-file storage (not Postgres/MongoDB), chat memory lost on restart, tool events stream but reply text does not,
