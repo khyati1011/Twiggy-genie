@@ -13,7 +13,7 @@ for(const it of (Array.isArray(all)?all:all.intents).slice(0,+process.env.N||25)
   const tools=ev.filter(e=>e.type==='tool'),u=ev.find(e=>e.type==='usage')||{in:0,out:0};
   const reply=ev.find(e=>e.type==='reply')?.text||'';
     const {total}=await(await fetch(BASE+'/api/cart',{headers:{authorization:'Bearer '+token}})).json();
-  rows.push({id:it.id,expected:it.expect,total,overBudget:total>(it.expect.max_total??Infinity),,previewed:tools.some(t=>t.name==='preview_order'&&t.ok),
+  rows.push({id:it.id,expected:it.expect,total,overBudget:total>(it.expect.max_total??Infinity),previewed:tools.some(t=>t.name==='preview_order'&&t.ok),
     asked:!tools.some(t=>t.name==='preview_order')&&reply.includes('?'),blocked:tools.filter(t=>!t.ok).length,
     tools:tools.length,ms:Date.now()-t0,cost:(u.in*(+process.env.PRICE_IN_PER_M||0)+u.out*(+process.env.PRICE_OUT_PER_M||0))/1e6,reply,pass:null});
   console.log(rows.length,rows.at(-1).previewed,rows.at(-1).asked);

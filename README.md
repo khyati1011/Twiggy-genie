@@ -1,4 +1,13 @@
 # Twiggy Genie
+Live app: https://twiggy-genie-5i5n.onrender.com
+MCP endpoint: https://twiggy-genie-5i5n.onrender.com/mcp
+## What works
+- 8 MCP tools on the live /mcp endpoint
+- Diet and allergen checks enforced in code
+- Order placement needs a preview confirmation id, plus a "yes" in Genie
+
+## Not built
+ group orders.
 ## Run
 1. Put restaurants.json, dishes.json and intents.json in data/
 2. `npm install`, copy .env.example to .env and fill it

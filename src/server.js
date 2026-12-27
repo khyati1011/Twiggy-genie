@@ -19,6 +19,17 @@ app.post('/api/orders/preview',auth,h(r=>c.preview(r.user)));
 app.post('/api/orders',auth,h(r=>c.place(r.user,r.body)));
 app.get('/api/orders/:id',auth,h(r=>c.track(r.user,{order_id:r.params.id})));
 app.delete('/api/orders/:id',auth,h(r=>c.cancel(r.user,{order_id:r.params.id})));
+app.get('/api/orders/:id/live',auth,(req,res)=>{
+  res.setHeader('content-type','text/event-stream');
+  let last,timer;
+  const tick=()=>{
+    try{const {status}=c.track(req.user,{order_id:req.params.id});
+      if(status!==last){last=status;res.write(`data: ${status}\n\n`)}
+      if(['DELIVERED','CANCELLED'].includes(status)){clearInterval(timer);res.end()}
+    }catch{clearInterval(timer);res.end()}
+  };
+  timer=setInterval(tick,5000);res.on('close',()=>clearInterval(timer));tick();
+});
 app.post('/mcp',auth,async(req,res)=>{
   const server=mcpFor(req.user),t=new StreamableHTTPServerTransport({sessionIdGenerator:undefined,enableJsonResponse:true});
   res.on('close',()=>{t.close();server.close()});
